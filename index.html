@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Made for KEYSHAAAA</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #000; color: #ff69b4; font-family: 'Courier New', Courier, monospace; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+        /* Canvas Matrix */
+        #matrix { position: fixed; top: 0; left: 0; z-index: 1; opacity: 0.5; }
+
+        .container { position: relative; z-index: 10; text-align: center; width: 100%; max-width: 400px; padding: 10px; }
+
+        /* Countdown & Text */
+        #display-text { font-size: 5rem; font-weight: bold; text-shadow: 0 0 20px #ff69b4; transition: 0.3s; }
+
+        /* Hidden Classes */
+        .hidden { display: none !important; }
+
+        /* Card Animation */
+        .card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 20px; border-radius: 15px; border: 1px solid #ff69b4; width: 300px; margin: 0 auto; animation: openCard 1.5s ease; cursor: pointer; }
+        @keyframes openCard { from { transform: scale(0) rotate(-10deg); opacity: 0; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
+
+        .photo-grid { display: flex; flex-direction: column; align-items: center; margin: 15px 0; }
+        
+        /* Foto Interaktif */
+        #slideshow-img { width: 160px; height: 200px; object-fit: cover; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 0 15px #ff69b4; transition: 0.3s; }
+        .tap-hint { font-size: 0.8rem; color: #ffb6c1; margin-top: 10px; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* Galeri Bentuk Kue */
+        .cake-gallery { position: relative; width: 300px; height: 300px; margin: 0 auto; }
+        .cake-gallery img { position: absolute; width: 50px; height: 50px; object-fit: cover; border-radius: 50%; border: 2px solid #ff69b4; animation: pop 0.5s ease forwards; transform: translate(-50%, -50%); opacity: 0;}
+        .cake-gallery .cake-candle { position: absolute; font-size: 50px; text-shadow: 0 0 20px #ff69b4; animation: bounce 2s infinite, pop 0.5s ease forwards; transform: translate(-50%, -50%); opacity: 0; }
+
+        @keyframes pop { from { transform: scale(0) translate(-50%, -50%); opacity: 0; } to { transform: scale(1) translate(-50%, -50%); opacity: 1; } }
+        @keyframes bounce { 0%, 100% { transform: translate(-50%, -50%) translateY(0); } 50% { transform: translate(-50%, -50%) translateY(-10px); } }
+        .fade-in { animation: fadeInPhoto 0.4s ease; }
+        @keyframes fadeInPhoto { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        button { padding: 10px 20px; background: #ff69b4; border: none; color: white; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 1.1rem; margin-top: 15px; z-index: 20; position: relative;}
+        
+        /* BAGIAN WISHLIST */
+        #wishlist-section h2 { font-size: 1.2rem; color: #fff; margin-bottom: 10px; text-shadow: 0 0 10px #ff69b4; }
+        
+        /* PESAN KANAN KIRI / ATAS BAWAH (BARU) */
+        .note-left {
+            font-size: 0.8rem;
+            color: #ffb6c1;
+            font-style: italic;
+            text-align: left;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            border-left: 3px solid #ff69b4;
+            padding-left: 10px;
+            animation: fadeInPhoto 1s ease;
+        }
+        
+        .note-right {
+            font-size: 0.8rem;
+            color: #ffb6c1;
+            font-style: italic;
+            text-align: right;
+            margin-top: 15px;
+            line-height: 1.4;
+            border-right: 3px solid #ff69b4;
+            padding-right: 10px;
+            animation: fadeInPhoto 1.5s ease;
+        }
+
+        .wish-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        
+        .wish-item { 
+            background: #2a081a; 
+            border: 2px dashed #ff69b4; 
+            border-radius: 10px; 
+            height: 100px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            cursor: pointer; 
+            transition: all 0.4s ease;
+            position: relative;
+            box-shadow: 0 0 10px rgba(255,105,180,0.2);
+            padding: 5px;
+        }
+        
+        .wish-closed { font-size: 2.5rem; }
+        
+        .wish-item.is-open {
+            background: #fffdf0; 
+            border: 1px solid #ccc;
+            border-radius: 2px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            transform: scale(1.05); 
+        }
+        
+        .wish-opened { 
+            display: none; 
+            color: #000; 
+            font-size: 0.85rem; 
+            font-weight: bold; 
+            font-family: Arial, sans-serif; 
+            text-align: center;
+        }
+
+        .wish-item.is-open .wish-closed { display: none; }
+        .wish-item.is-open .wish-opened { display: block; animation: unfold 0.5s forwards; }
+        .wish-item.is-wa .wish-opened { color: #25D366; }
+
+        @keyframes unfold {
+            0% { transform: rotateX(90deg); opacity: 0; }
+            100% { transform: rotateX(0deg); opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+    <div id="start-screen">
+        <button onclick="document.getElementById('musik').play(); startApp();">Buka Pesan Spesial ❤️</button>
+    </div>
+
+    <h1 id="display-text" class="hidden"></h1>
+
+    <div id="main-card" class="card hidden" onclick="nextPhoto()">
+        <p id="card-header">Happy Birthday KEYSHAAA 🎂</p>
+        <div class="photo-grid">
+            <img id="slideshow-img" src="foto1.jpeg" alt="Keysha">
+            <p class="tap-hint">(Tekan foto untuk lanjut ❤️)</p>
+        </div>
+        <p id="card-msg" style="font-size: 1rem; color: #fff; font-weight: bold;">Cie ulang tahun...</p>
+    </div>
+
+    <div id="cake-gallery" class="cake-gallery hidden"></div>
+    
+    <button id="btn-next" class="hidden" onclick="showWishlist()">Ada Sesuatu Lagi ➔</button>
+
+    <div id="wishlist-section" class="hidden">
+        <h2>6 Wishlist Buat Nanti 💌</h2>
+        
+        <p class="note-left">"Mohon maaf ya keyy abang belum bisa ngajak ketempat itu semua tapi pasti nanti abang ajak yaa. Makasih juga yaa udah ngajak abang jalan-jalan seru banget..."</p>
+        
+        <div class="wish-grid" id="wish-grid">
+            </div>
+
+        <p class="note-right">"...jangan sungkan-sungkan nanya-nanya ke abang dan semangat narinyaa yaa... SIAP KAKK KETUA KELASSS mwehehee ❤️"</p>
+    </div>
+</div>
+
+<audio id="musik" src="lagu.m4a" loop></audio>
+
+<script>
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    const displayText = document.getElementById('display-text');
+
+      // DAFTAR 11 FOTO
+    const photos = ["foto1.jpeg", "foto2.jpeg", "foto3.jpeg", "foto4.jpeg", "foto5.jpeg", "foto6.jpeg", "foto7.jpeg", "foto9.jpeg", "foto11.jpeg", "foto12.jpeg","foto13.jpeg","foto14.jpeg"];
+    
+    // Pesan disamakan jumlahnya jadi 11 agar tidak error
+    const messages = [
+        "Cie ulang tahun...",
+        "Tambah dewasa yaa",
+        "Semoga selalu sehat",
+        "Bahagia selalu",
+        "Stay cute and pretty",
+        "hehehe, Menjadi anak yang sholehah!",
+        "Makin pintar",
+        "Semoga apa yang disemogakan",
+        "Terkabul semua yaa",
+        "Hari ini milik kamuuu",
+        "Tetap selalu menjadi keysha yang abang kenall...",
+        "Dan terakhir semangatt yaa belajarnya untuk masuk kampus impian ! ❤️"
+    ];
+
+    // DAFTAR 6 WISHLIST
+    const wishes = [
+        "1. Main sepeda",
+        "2. Ke rumah hantu",
+        "3. Main badminton",
+        "4. Jalan-jalan sambil makan",
+        "5. Hemm apa lagi yaa",
+        "6. Langsung aja lah chat abangnya ➔"
+    ];
+
+    let currentPhotoIndex = 0;
+
+    // 1. Matrix Effect
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const alphabet = "HBDKEYSHAA🎂01💌";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ff69b4";
+        ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+            const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 50);
+
+    // 2. Alur Animasi Awal
+    async function startApp() {
+        document.getElementById('start-screen').classList.add('hidden');
+        displayText.classList.remove('hidden');
+
+        for (let i = 3; i > 0; i--) {
+            displayText.innerText = i;
+            await sleep(1000);
+        }
+
+        const words = ["HAPPY", "BIRTHDAY", "TO", "KEYSHAA", "🎂"];
+        for (let word of words) {
+            displayText.innerText = word;
+            await sleep(1200);
+        }
+
+        displayText.classList.add('hidden');
+        document.getElementById('main-card').classList.remove('hidden');
+        
+        document.getElementById('slideshow-img').src = photos[0];
+        document.getElementById('card-msg').innerText = messages[0];
+    }
+
+    // 3. Fungsi Saat Foto Ditekan
+    function nextPhoto() {
+        currentPhotoIndex++;
+        
+        if (currentPhotoIndex < photos.length) {
+            const imgElement = document.getElementById('slideshow-img');
+            imgElement.src = photos[currentPhotoIndex];
+            
+            imgElement.classList.remove('fade-in');
+            void imgElement.offsetWidth;
+            imgElement.classList.add('fade-in');
+
+            document.getElementById('card-msg').innerText = messages[currentPhotoIndex];
+        } else {
+            document.getElementById('main-card').classList.add('hidden');
+            cakesGallery();
+        }
+    }
+
+    // 4. Fungsi Galeri Kue
+    function cakesGallery() {
+        const gallery = document.getElementById('cake-gallery');
+        gallery.classList.remove('hidden');
+        
+        const cakeCoords = [
+            { x: 75, y: 240 }, { x: 105, y: 240 }, { x: 135, y: 240 }, { x: 165, y: 240 }, { x: 195, y: 240 }, { x: 225, y: 240 }, 
+            { x: 90, y: 190 }, { x: 120, y: 190 }, { x: 150, y: 190 }, { x: 180, y: 190 }, { x: 210, y: 190 }, 
+            { x: 105, y: 140 }, { x: 135, y: 140 }, { x: 165, y: 140 }, { x: 195, y: 140 }, 
+            { x: 135, y: 90 }, { x: 165, y: 90 } 
+        ];
+        
+        for (let i = 0; i < cakeCoords.length; i++) {
+            setTimeout(() => {
+                const img = document.createElement('img');
+                img.src = photos[i % photos.length]; 
+                
+                img.style.left = cakeCoords[i].x + 'px';
+                img.style.top = cakeCoords[i].y + 'px';
+                gallery.appendChild(img);
+            }, i * 200);
+        }
+
+        setTimeout(() => {
+            const candle = document.createElement('div');
+            candle.className = 'cake-candle';
+            candle.innerText = '🎂';
+            candle.style.left = '150px';
+            candle.style.top = '40px';
+            gallery.appendChild(candle);
+        }, cakeCoords.length * 200 + 200);
+
+        setTimeout(() => {
+            document.getElementById('btn-next').classList.remove('hidden');
+        }, cakeCoords.length * 200 + 1500);
+    }
+
+    // 5. Fungsi Pindah ke Halaman Wishlist
+    function showWishlist() {
+        document.getElementById('cake-gallery').classList.add('hidden');
+        document.getElementById('btn-next').classList.add('hidden');
+        document.getElementById('wishlist-section').classList.remove('hidden');
+        renderWishlist();
+    }
+
+    // 6. Fungsi Render Kotak Wishlist
+    function renderWishlist() {
+        const grid = document.getElementById('wish-grid');
+        grid.innerHTML = '';
+        
+        wishes.forEach((wish, index) => {
+            const item = document.createElement('div');
+            item.className = 'wish-item';
+            
+            item.innerHTML = `
+                <div class="wish-closed">💌</div>
+                <div class="wish-opened">${wish}</div>
+            `;
+            
+            if (index === 5) {
+                item.classList.add('is-wa');
+            }
+
+            item.onclick = () => {
+                if (!item.classList.contains('is-open')) {
+                    item.classList.add('is-open');
+                }
+                
+                // Jika pilihan ke-6 ditekan, arahkan ke WA
+                if (index === 5) {
+                    setTimeout(() => {
+                        window.open("https://wa.me/6285828629954?text=Halo%20abang%2C%20aku%20udah%20buka%20hadiahnya%20nih!", "_blank");
+                    }, 800);
+                }
+            };
+            
+            grid.appendChild(item);
+        });
+    }
+
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+</script>
+
+</body>
+</html>
